@@ -155,7 +155,7 @@
           <div class="tool-group-list">
             <div v-for="group in groupedTools" :key="group.group" class="tool-group">
               <div class="tool-group__header">
-                <span class="tool-group__name">{{ $t(`integrations.mcpserver.groups.${group.group}`) }}</span>
+                <span class="tool-group__name">{{ groupLabel(group.group) }}</span>
                 <t-button size="small" variant="text" @click="toggleGroup(group, !groupAllSelected(group))">
                   {{ groupAllSelected(group) ? $t('integrations.mcpserver.clearGroup') : $t('integrations.mcpserver.selectGroup') }}
                 </t-button>
@@ -164,11 +164,11 @@
                 <div v-for="tool in group.tools" :key="tool.name" class="tool-item" :class="{ 'tool-item--danger': tool.destructive }">
                   <t-checkbox :model-value="toolSelections[tool.name] === true" @change="(v: boolean) => setToolSelected(tool.name, v)">
                     <span class="tool-item__label">
-                      {{ $t(`integrations.mcpserver.tools.${tool.name}`) }}
+                      {{ toolLabel(tool.name) }}
                       <code class="tool-item__code">{{ tool.name }}</code>
                     </span>
                   </t-checkbox>
-                  <p class="form-desc">{{ $t(`integrations.mcpserver.tools.${tool.name}Desc`) }}</p>
+                  <p v-if="toolDescription(tool.name)" class="form-desc">{{ toolDescription(tool.name) }}</p>
                 </div>
               </div>
             </div>
@@ -284,7 +284,7 @@ import {
   groupTools,
 } from './mcpServerIntegration'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const authStore = useAuthStore()
 const chatResources = useChatResourcesStore()
 const orgStore = useOrganizationStore()
@@ -341,6 +341,21 @@ const groupedTools = computed(() => groupTools(catalog.value.groups, catalog.val
 const selectedToolNames = computed(() => catalog.value.tools.filter((tl) => toolSelections[tl.name]).map((tl) => tl.name))
 const selectedToolCount = computed(() => selectedToolNames.value.length)
 const askSelected = computed(() => toolSelections.ask === true)
+
+function groupLabel(group: string): string {
+  const key = `integrations.mcpserver.groups.${group}`
+  return te(key) ? t(key) : group
+}
+
+function toolLabel(name: string): string {
+  const key = `integrations.mcpserver.tools.${name}`
+  return te(key) ? t(key) : name
+}
+
+function toolDescription(name: string): string {
+  const key = `integrations.mcpserver.tools.${name}Desc`
+  return te(key) ? t(key) : ''
+}
 
 const connectSnippets = computed(() => {
   const ep = editing.value

@@ -52,7 +52,16 @@ async function fixture() {
   }
   const dependencies: Record<string, unknown> = {
     vue,
-    'vue-i18n': { useI18n: () => ({ t: (key: string) => key }) },
+    'vue-i18n': {
+      useI18n: () => ({
+        t: (key: string) => key,
+        te: (key: string) => [
+          'integrations.mcpserver.groups.chat',
+          'integrations.mcpserver.tools.ask',
+          'integrations.mcpserver.tools.askDesc',
+        ].includes(key),
+      }),
+    },
     'tdesign-vue-next': { MessagePlugin: { error: assert.fail } },
     '@/stores/auth': { useAuthStore: () => ({ hasRole: () => true }) },
     '@/utils/clipboard': { copyWithToast: assert.fail },
@@ -116,6 +125,17 @@ test('connection settings -> configuration loads named own/shared KBs and agents
   await flush()
   assert.deepEqual(f.calls, { knowledgeBases: 1, sharedKnowledgeBases: 1, agents: 1 },
     'clicking the active configuration step must not reload options')
+})
+
+test('custom MCP groups and tools fall back to their raw names', async t => {
+  const f = await fixture()
+  t.after(f.close)
+  assert.equal(f.state.groupLabel('chat'), 'integrations.mcpserver.groups.chat')
+  assert.equal(f.state.groupLabel('mydoc'), 'mydoc')
+  assert.equal(f.state.toolLabel('ask'), 'integrations.mcpserver.tools.ask')
+  assert.equal(f.state.toolLabel('mydoc_list'), 'mydoc_list')
+  assert.equal(f.state.toolDescription('ask'), 'integrations.mcpserver.tools.askDesc')
+  assert.equal(f.state.toolDescription('mydoc_list'), '')
 })
 
 for (const mode of ['create', 'edit'] as const) {
